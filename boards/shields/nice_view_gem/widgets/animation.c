@@ -39,6 +39,8 @@ void draw_animation(lv_obj_t *canvas) {
         nice_view_anim_obj = NULL;
     }
 
+    lv_obj_t *art = NULL;
+
     if (nice_view_anim_enabled) {
         lv_obj_t *art = lv_animimg_create(canvas);
         nice_view_anim_obj = art;
