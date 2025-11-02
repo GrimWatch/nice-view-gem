@@ -25,24 +25,41 @@ const lv_img_dsc_t *anim_imgs[] = {
     &crystal_13, &crystal_14, &crystal_15, &crystal_16,
 };
 
+bool nice_view_anim_enabled = true;
+lv_obj_t *nice_view_anim_obj = NULL;
+
+void nice_view_toggle_animation() {
+    nice_view_anim_enabled = !nice_view_anim_enabled;
+    zmk_display_reset(); 
+}
+
 void draw_animation(lv_obj_t *canvas) {
-#if IS_ENABLED(CONFIG_NICE_VIEW_GEM_ANIMATION)
-    lv_obj_t *art = lv_animimg_create(canvas);
-    lv_obj_center(art);
+    if (nice_view_anim_obj != NULL) {
+        lv_obj_del(nice_view_anim_obj);
+        nice_view_anim_obj = NULL;
+    }
 
-    lv_animimg_set_src(art, (const void **)anim_imgs, 16);
-    lv_animimg_set_duration(art, CONFIG_NICE_VIEW_GEM_ANIMATION_MS);
-    lv_animimg_set_repeat_count(art, LV_ANIM_REPEAT_INFINITE);
-    lv_animimg_start(art);
-#else
-    lv_obj_t *art = lv_img_create(canvas);
+    if (nice_view_anim_enabled) {
+        lv_obj_t *art = lv_animimg_create(canvas);
+        nice_view_anim_obj = art;
 
-    int length = sizeof(anim_imgs) / sizeof(anim_imgs[0]);
-    srand(k_uptime_get_32());
-    int random_index = rand() % length;
+        lv_obj_center(art);
 
-    lv_img_set_src(art, anim_imgs[random_index]);
-#endif
+        lv_animimg_set_src(art, (const void **)anim_imgs, 16);
+        lv_animimg_set_duration(art, CONFIG_NICE_VIEW_GEM_ANIMATION_MS);
+        lv_animimg_set_repeat_count(art, LV_ANIM_REPEAT_INFINITE);
+        lv_animimg_start(art);
+    }
+    else {
+        lv_obj_t *art = lv_img_create(canvas);
+        nice_view_anim_obj = art;
+
+        int length = sizeof(anim_imgs) / sizeof(anim_imgs[0]);
+        srand(k_uptime_get_32());
+        int random_index = rand() % length;
+
+        lv_img_set_src(art, anim_imgs[random_index]);
+    }
 
     lv_obj_align(art, LV_ALIGN_TOP_LEFT, 36, 0);
 }
